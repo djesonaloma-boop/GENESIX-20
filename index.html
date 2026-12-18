@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050a1a">
+<meta name="description" content="GENESIX - Votre espace de communication">
+<title>GENESIX — Connexion</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:#050a1a;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+
+.logo{
+  font-size:37px;
+  font-weight:900;
+  letter-spacing:2px;
+  background:linear-gradient(110deg,#a995ff,#12d6b4);
+  color:transparent;
+  background-clip:text;
+  -webkit-background-clip:text;
+  margin-bottom:22px;
+}
+
+.loader{
+  width:43px;
+  height:43px;
+  border:4px solid rgba(255,255,255,.12);
+  border-top-color:#12d6b4;
+  border-right-color:#7655ff;
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+.message{
+  margin-top:20px;
+  color:#9aa7c5;
+  font-size:14px;
+  text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="logo">GENESIX.</div>
+
+<div class="loader"></div>
+
+<p class="message" id="message">
+  Vérification de votre session...
+</p>
+
+<script type="module">
+
+import {
+  auth,
+  onAuthStateChanged
+} from "./assets/js/firebase.js";
+
+const message = document.getElementById("message");
+
+let redirected = false;
+
+function redirectTo(page){
+
+  if(redirected) return;
+
+  redirected = true;
+
+  message.textContent = "Ouverture de GENESIX...";
+
+  window.location.replace(page);
+}
+
+try{
+
+  onAuthStateChanged(auth, (user)=>{
+
+    if(user && user.uid){
+
+      // Session Firebase active
+      redirectTo("discussions.html");
+
+    }else{
+
+      // Aucune session active
+      redirectTo("login.html");
+
+    }
+
+  }, (error)=>{
+
+    console.error("Erreur de session GENESIX :",error);
+
+    message.textContent =
+      "Impossible de vérifier votre session. Réessayez.";
+
+  });
+
+}catch(error){
+
+  console.error("Erreur Firebase :",error);
+
+  message.textContent =
+    "Erreur de connexion à Firebase.";
+
+}
+
+</script>
+
+</body>
+</html>
